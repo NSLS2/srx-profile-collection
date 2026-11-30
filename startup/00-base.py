@@ -171,18 +171,15 @@ def flush_tiled(timeout=600):
     PRINT_ONCE = True
     for label, buffer in (("raw", tiled_inserter),):
         if PRINT_ONCE:
-            print(f"Flushing tiled inserter...")
+            print(f"Flushing tiled inserter...", end="", flush=True)
             PRINT_ONCE = False
         if not buffer.flush(timeout):
             raise RuntimeError(
                 f"Tiled {label} buffer was not flushed within {timeout} s "
                 "(timed out or its worker thread died)."
             )
+    print("done")
 
-# c = tiled_reading_client = from_uri(
-#         "https://tiled.nsls2.bnl.gov/api/v1/metadata/srx/raw",
-#         include_data_sources=True,
-# )
 
 c = tiled_reading_client = from_profile("srx", include_data_sources=True)
 c.context.http_client.headers['tiled-qos'] = 'acquisition'
