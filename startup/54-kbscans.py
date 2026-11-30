@@ -157,7 +157,8 @@ def fit_knife_edge(scanid=-1, fluor_key='xs_fluor', use_trans=False, normalize=T
             bin_low = xs.channel01.mcaroi01.min_x.get()
         if bin_high is None:
             bin_high = xs.channel01.mcaroi01.min_x.get() + xs.channel01.mcaroi01.size_x.get()
-        d = ds[fluor_key][..., bin_low:bin_high].sum(axis=(-2, -1)).squeeze()
+        # Read the whole array, then slice: a sliced read fails on the server (bluesky/tiled#1680).
+        d = ds[fluor_key].read()[..., bin_low:bin_high].sum(axis=(-2, -1)).squeeze()
         if 'i0' in ds_keys:
             I0 = ds['i0'].read().squeeze()
         elif 'sclr_i0' in ds_keys:
