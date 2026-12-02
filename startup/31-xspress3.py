@@ -269,7 +269,7 @@ class Xspress3HDF5PluginWithRedis(Xspress3HDF5Plugin):
     #     # return root_path
 
     #     return f"/nsls2/data/srx/proposals/{cycle}/{data_session}/assets/xpress3/"
-    
+
     @property
     def root_path_str(self):
         data_session = RE.md["data_session"]
@@ -404,7 +404,7 @@ class CommunitySrxXspress3Detector(CommunityXspress3_8Channel):
             raise RuntimeError("You must set the total points")
         spec_per_point = self.spectra_per_point.get()
         total_capture = total_points * spec_per_point
-        return total_points, spec_per_point, total_capture
+        return int(total_points), int(spec_per_point), int(total_capture)
 
     def stage(self):
         # if should external trigger
@@ -675,12 +675,12 @@ def clear_set_xs_ts(xs, num=None):
         if (xs.channel01.mcaroi.ts_current_point.get() == 0
             and len(xs.channel01.mcaroi01.ts_total.get()) == 0):
             break
-    
+
         # Check for too many iterations
         elif num_iter >= MAX_ITER:
             err_str = f"{xs.name} time-series failed to reset within {MAX_ITER} iterations!"
             raise RuntimeError(err_str)
-        
+
 
 
 
