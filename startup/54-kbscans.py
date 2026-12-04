@@ -157,7 +157,16 @@ def fit_knife_edge(scanid=-1, fluor_key='xs_fluor', use_trans=False, normalize=T
             bin_low = xs.channel01.mcaroi01.min_x.get()
         if bin_high is None:
             bin_high = xs.channel01.mcaroi01.min_x.get() + xs.channel01.mcaroi01.size_x.get()
-        d = ds[fluor_key][..., bin_low:bin_high].sum(axis=(-2, -1)).squeeze()
+        # d = ds[fluor_key][..., bin_low:bin_high].sum(axis=(-2, -1)).squeeze()
+        # REMOVE THIS BLOCK
+        # This is due to issues reading data from tiled
+        try:
+            d = ds[fluor_key][..., bin_low:bin_high].sum(axis=(-2, -1)).squeeze()
+        except:
+            print("Trying to load entire array and slice locally...")
+            d = ds[fluor_key].read()
+            d = d[..., bin_low:bin_high].sum(axis=(-2, -1)).squeeze()
+        # End remove block
         if 'i0' in ds_keys:
             I0 = ds['i0'].read().squeeze()
         elif 'sclr_i0' in ds_keys:
