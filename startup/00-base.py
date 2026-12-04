@@ -178,7 +178,9 @@ def flush_tiled(timeout=600):
                 f"Tiled {label} buffer was not flushed within {timeout} s "
                 "(timed out or its worker thread died)."
             )
-    print("done")
+
+    if PRINT_ONCE is False:
+        print("done")
 
 
 c = tiled_reading_client = from_profile("srx", include_data_sources=True)
