@@ -612,6 +612,7 @@ class FlyerIDMono(Device):
                     err_str = f"Error setting stage sigs on first iteration. Trying again"
                     self.log.debug(err_str)
                     print(err_str)
+                    ttime.sleep(delay_time)
                 except Exception as ex:
                     self.log.debug("An exception was raised while staging %s or "
                                 "one of its children. Attempting to restore "
@@ -813,6 +814,7 @@ class FlyerIDMono(Device):
                     err_str = f"Error setting stage sigs on first iteration. Trying again"
                     self.log.debug(err_str)
                     print(err_str)
+                    ttime.sleep(delay_time)
                 except Exception as ex:
                     self.log.debug("An exception was raised while staging %s or "
                                 "one of its children. Attempting to restore "
