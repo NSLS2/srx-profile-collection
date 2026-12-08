@@ -1267,7 +1267,7 @@ class SRXFlyer1Axis(Device):
         def get_zebra_data():
             try:
                 if 'nano' in self.name:
-                    export_nano_zebra_data(self._encoder, self.__write_filepath, self.fast_axis.get())
+                    export_nano_zebra_data(self._encoder, self.__write_filepath, self.fast_axis.get(), npts=self._npts)
                 else:
                     export_zebra_data(self._encoder, self.__write_filepath, self.fast_axis)
             except TimeoutError as ex:
@@ -1489,7 +1489,15 @@ except Exception as ex:
 # flying_zebra = SRXFlyer1Axis(zebra)
 
 
-def export_nano_zebra_data(zebra, filepath, fastaxis):
+def _fit_to_npts(data, npts):
+    """Pad with NaN, or cut, so that the array has exactly npts points."""
+    data = np.atleast_1d(np.asarray(data, dtype=float))
+    if len(data) < npts:
+        data = np.concatenate([data, np.full(npts - len(data), np.nan)])
+    return data[:npts]
+
+
+def export_nano_zebra_data(zebra, filepath, fastaxis, npts=None):
     j = 0
     while zebra.pc.data_in_progress.get() == 1:
         print("Waiting for zebra...")
@@ -1503,6 +1511,16 @@ def export_nano_zebra_data(zebra, filepath, fastaxis):
     enc1_d = zebra.pc.data.enc1.get()
     enc2_d = zebra.pc.data.enc2.get()
     enc3_d = zebra.pc.data.enc3.get()
+
+    if npts is not None:
+        # An empty array makes the saver IOC write its full 100,000 points, which
+        # leaves the row a different length from the others and unreadable.
+        n_read = np.size(time_d)
+        if n_read != npts:
+            print(f"Zebra returned {n_read} points, expected {npts}. Padding with NaN or cutting.")
+        time_d, enc1_d, enc2_d, enc3_d = (
+            _fit_to_npts(d, npts) for d in (time_d, enc1_d, enc2_d, enc3_d)
+        )
 
     px = zebra.pc.pulse_step.get()
     if fastaxis == 'NANOHOR':
