@@ -607,7 +607,7 @@ class FlyerIDMono(Device):
                     all_st = all_st & st
                 
                 try:
-                    all_st.wait(3)
+                    all_st.wait(5)
                 except WaitTimeoutError:
                     err_str = f"Error setting stage sigs on first iteration. Trying again"
                     self.log.debug(err_str)
@@ -809,7 +809,7 @@ class FlyerIDMono(Device):
                     all_st = all_st & st
                 
                 try:
-                    all_st.wait(3)
+                    all_st.wait(5)
                 except WaitTimeoutError:
                     err_str = f"Error setting stage sigs on first iteration. Trying again"
                     self.log.debug(err_str)
